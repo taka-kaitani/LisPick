@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Play, Volume2 } from 'lucide-react';
+import React, { useContext, useEffect, useState, useCallback } from 'react';
+import { Volume2 } from 'lucide-react';
 import { QuizContext } from '../context/QuizContext';
 import { QuestionCard } from './QuestionCard';
 import { TimeBar } from './TimeBar';
@@ -18,6 +18,12 @@ export const QuizScreen: React.FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
 
+  const handlePlayWord = useCallback(() => {
+    setIsPlaying(true);
+    playCurrentWord();
+    setTimeout(() => setIsPlaying(false), 1000);
+  }, [playCurrentWord]);
+
   // Play the word automatically when question changes
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -25,7 +31,7 @@ export const QuizScreen: React.FC = () => {
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [currentQuestionIndex]);
+  }, [currentQuestionIndex, handlePlayWord]);
 
   // クイズ終了時に finishQuiz をバックグラウンドで実行
   useEffect(() => {
@@ -33,12 +39,6 @@ export const QuizScreen: React.FC = () => {
       finishQuiz();
     }
   }, [showEndModal, finishQuiz]);
-
-  const handlePlayWord = () => {
-    setIsPlaying(true);
-    playCurrentWord();
-    setTimeout(() => setIsPlaying(false), 1000);
-  };
 
   return (
     <div className="container max-w-md mx-auto px-4 py-8 flex flex-col items-center min-h-screen">

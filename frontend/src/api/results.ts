@@ -1,3 +1,5 @@
+import { supabase } from '../lib/supabase';
+
 export async function saveResults(
   answeredCount: number,
   correctCount: number,
@@ -8,20 +10,28 @@ export async function saveResults(
     is_correct: boolean;
   }[]
 ): Promise<void> {
-  const response = await fetch('http://127.0.0.1:8000/api/results', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
+  const { data: result, error: resultError } = await supabase
+    .from('results')
+    .insert({
       answered_count: answeredCount,
       correct_count: correctCount,
       score,
-      answers,
-    }),
-  });
+    })
+    .select('id')
+    .single();
 
-  if (!response.ok) {
-    throw new Error('Failed to save results');
+  if (resultError) throw resultError;
+
+  if (answers.length > 0) {
+    const answersWithResultId = answers.map((a) => ({
+      ...a,
+      result_id: result.id,
+    }));
+
+    const { error: answersError } = await supabase
+      .from('answers')
+      .insert(answersWithResultId);
+
+    if (answersError) throw answersError;
   }
 }
