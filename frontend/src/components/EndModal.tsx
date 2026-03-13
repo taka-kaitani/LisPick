@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import { QuizContext } from '../context/QuizContext';
 
-export const EndModal: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
+export const EndModal: React.FC<React.PropsWithChildren> = ({ children }) => {
   const { goToResults } = useContext(QuizContext);
 
   useEffect(() => {
@@ -10,7 +10,7 @@ export const EndModal: React.FC<React.PropsWithChildren<{}>> = ({ children }) =>
     }, 4000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [goToResults]);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

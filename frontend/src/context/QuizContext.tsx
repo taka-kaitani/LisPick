@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { fetchQuizQuestions } from '../data/questions';
 import { saveResults } from '../api/results';
-import { Screen, Question, Answer } from '../types';
+import { Screen, Question } from '../types';
 
 interface QuizContextType {
   screen: Screen;
@@ -49,7 +49,7 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
 
   // Timer countdown
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: number;
 
     if (screen === 'quiz' && timeRemaining > 0 && !showEndModal) {
       timer = setInterval(() => {
@@ -101,7 +101,7 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [questions, totalTime]);
+  }, [totalTime]);
 
   const answerQuestion = useCallback((isCorrect: boolean) => {
     setQuestionsAnswered(prev => prev + 1);
@@ -143,13 +143,12 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
 
   const finishQuiz = useCallback(async () => {
     try {
-      const score = Math.round((correctAnswers / questionsAnswered) * 100);
+      const score = questionsAnswered > 0
+        ? Math.round((correctAnswers / questionsAnswered) * 100)
+        : 0;
 
-      const answers = questions.map((q) => ({
-        question_id: q.id,
-        selected_word: q.selectedWord, // ユーザーが選んだ単語
-        is_correct: q.isCorrect,
-      }));
+      // TODO: 回答履歴の追跡機能が未実装のため、空配列を送信
+      const answers: { question_id: number; selected_word: string; is_correct: boolean }[] = [];
 
       // 結果をバックグラウンドで保存
       console.log('Saving results...'); // debug
@@ -158,7 +157,7 @@ export const QuizProvider: React.FC<QuizProviderProps> = ({ children }) => {
     } catch (error) {
       console.error('Failed to save results:', error);
     }
-  }, [questions, questionsAnswered, correctAnswers]);
+  }, [questionsAnswered, correctAnswers]);
 
   return (
     <QuizContext.Provider

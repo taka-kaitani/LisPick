@@ -1,14 +1,19 @@
+import { supabase } from '../lib/supabase';
 import { Question } from '../types';
 
-// Fetch question data from Laravel backend
 export async function fetchQuizQuestions(): Promise<Question[]> {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/questions');
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data: Question[] = await response.json();
-    return data.map((q) => ({
+    const { data, error } = await supabase
+      .from('questions')
+      .select('id, choice_a, choice_b');
+
+    if (error) throw error;
+    if (!data) return [];
+
+    // ランダムに10問を選択
+    const shuffled = data.sort(() => Math.random() - 0.5).slice(0, 10);
+
+    return shuffled.map((q) => ({
       id: q.id,
       correctWord: Math.random() < 0.5 ? q.choice_a : q.choice_b,
       choices: [q.choice_a, q.choice_b],
